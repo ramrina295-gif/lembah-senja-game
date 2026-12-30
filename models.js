@@ -2,7 +2,16 @@
 const TH=THREE;
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const mix=(a,b,t)=>{a=rgb(a);b=rgb(b);return '#'+a.map((v,i)=>Math.round(v+(b[i]-v)*t).toString(16).padStart(2,'0')).join('')};
-const dk=(c,t=.3)=>mix(c,'#2a1640',t),lt=(c,t=.3)=>mix(c,'#fff4c8',t);
+// Bahan ditentukan dari warna dasarnya; warna turunan (dk, lt) mewarisi bahan yang sama
+const LY=GFX.LAYER,BHN={},bahan=(l,...c)=>c.forEach(q=>BHN[q]=LY[l]),turun=(c,r)=>{if(BHN[c]!=null&&BHN[r]==null)BHN[r]=BHN[c];return r};
+bahan('wood','#8f5d3e','#6d4333','#c78a52','#b9793f','#d99a58','#a8703f','#7d4c35','#e8c495','#874a30','#a35d3a','#9c4f38','#6d3f45','#c58a4e','#9c6a48','#c99762','#5a3038');
+bahan('leaf','#4f9e4c','#8fd06a','#2f8445','#6cc058','#3f9450','#86cf60','#c9582c','#f2a545','#a83f35','#ea8a3c','#e98bb0','#ffd3e2','#2d7a57','#4b8577','#5fae48','#4a9c3f','#b59340','#8fa3a0');
+bahan('thin','#43954a','#8bd15f','#7cc35c','#5fae49','#c79b4c','#dbe6f7','#4a9c4b','#c4ec8a','#eaffb8');
+bahan('rock','#a5a1ad','#97909f','#8b91a3','#8d8794','#7d7690','#7d7488','#a89fb2','#8c8398','#7a5a50','#6480b0','#62384a');
+bahan('stone','#9a93a3');bahan('brick','#a3909a','#b06a55','#a86050','#c27c64','#98533f');bahan('roof','#b7b0bf','#c3bccb','#ddd6e2','#d5cedb','#d9774a');
+bahan('metal','#a3abb8','#d9864a','#e3edf8','#ffcd3a','#8ff0ff','#8d9aac','#4b4866','#4d4a5c','#38334a','#b9c4d3','#5d5a80');
+bahan('gem','#e0894a','#e8f0fa','#ffd045','#b97af5','#3f8ff0','#f0365a','#c8fbff');
+const dk=(c,t=.3)=>turun(c,mix(c,'#2a1640',t)),lt=(c,t=.3)=>turun(c,mix(c,'#fff4c8',t));
 const hash=(x,y)=>{let n=Math.imul(x*374761393+y*668265263|0,1274126177);n^=n>>>13;n=Math.imul(n,1103515245);return((n^n>>>16)>>>0)/4294967296};
 const lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t),cl01=t=>Math.max(0,Math.min(1,t));
 
@@ -13,25 +22,28 @@ const DOME=()=>gk('dome',()=>new TH.SphereGeometry(1,16,10,0,6.2832,0,1.75));
 // kotak bersudut bulat
 const BOX=(w,h,d,r=.04)=>gk(['b',w,h,d,r].join(),()=>{const g=new TH.BoxGeometry(1,1,1,5,5,5),p=g.attributes.position,n=g.attributes.normal,H=[w/2,h/2,d/2];r=Math.min(r,...H);
  for(let i=0;i<p.count;i++){const v=[p.getX(i),p.getY(i),p.getZ(i)].map((q,k)=>{const j=Math.round((q+.5)*5),o=H[k];return[-o,-o+r*.3,-o+r,o-r,o-r*.3,o][j]}),c=v.map((q,k)=>Math.max(-H[k]+r,Math.min(H[k]-r,q))),e=v.map((q,k)=>q-c[k]),l=Math.hypot(...e)||1;p.setXYZ(i,...c.map((q,k)=>q+e[k]/l*r));n.setXYZ(i,...e.map(q=>q/l))}return g});
-const VM=new TH.MeshLambertMaterial({vertexColors:true});
+const VM=GFX.mat();
 const uT={value:0};
-const WIND=new TH.MeshLambertMaterial({vertexColors:true});
-WIND.onBeforeCompile=s=>{s.uniforms.uT=uT;s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+const WIND=GFX.mat({},'v',s=>{s.uniforms.uT=uT;s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
  float ph=0.;
  #ifdef USE_INSTANCING
  ph=instanceMatrix[3][0]*1.3+instanceMatrix[3][2]*.8;
  #endif
- transformed.x+=sin(uT*1.7+ph)*.03*max(0.,transformed.y);transformed.z+=cos(uT*1.2+ph)*.015*max(0.,transformed.y);`)};
+ transformed.x+=sin(uT*1.7+ph)*.03*max(0.,transformed.y);transformed.z+=cos(uT*1.2+ph)*.015*max(0.,transformed.y);`)});
 const GLOW=c=>new TH.MeshBasicMaterial({color:c});
 
 // K: perakit. Menggabungkan banyak bentuk menjadi satu mesh berwarna.
+// Koordinat foto tiap segitiga, dari sisi yang paling tegak lurus; serat mengikuti sumbu terpanjang
+function foto(q,s,l,seed){const p=q.attributes.position,n=p.count,U=new Float32Array(n*3);if(l<0){for(let i=0;i<n;i++)U[i*3+2]=l;return U}
+ q.computeBoundingBox();const b=q.boundingBox,D=[b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z].map((v,i)=>v*Math.abs(s[i])),up=l==LY.wood?D.indexOf(Math.max(...D)):1,[su,sv]=GFX.SIZE[l],ou=hash(seed,7),ov=hash(seed,8),v=[[0,0,0],[0,0,0],[0,0,0]];
+ for(let i=0;i<n;i+=3){for(let j=0;j<3;j++){v[j][0]=p.getX(i+j)*s[0];v[j][1]=p.getY(i+j)*s[1];v[j][2]=p.getZ(i+j)*s[2]}const a=v[1].map((q,k)=>q-v[0][k]),c=v[2].map((q,k)=>q-v[0][k]),m=[a[1]*c[2]-a[2]*c[1],a[2]*c[0]-a[0]*c[2],a[0]*c[1]-a[1]*c[0]].map(Math.abs),x=m[0]>m[1]&&m[0]>=m[2]?0:m[1]>=m[2]?1:2,w=x==up?(up+1)%3:up,u=3-x-w;for(let j=0;j<3;j++)U.set([v[j][u]/su+ou,v[j][w]/sv+ov,l],(i+j)*3)}return U}
 class K{constructor(){this.p=[]}
  a(g,c,x=0,y=0,z=0,o={}){const q=g.index?g.toNonIndexed():g.clone();if(o.flat)q.computeVertexNormals();
   const s=o.s==null?[1,1,1]:Array.isArray(o.s)?o.s:[o.s,o.s,o.s],r=o.r||[0,0,0],n=q.attributes.position.count,C=new Float32Array(n*3),A=new TH.Color(c),B=o.c2&&new TH.Color(o.c2),t=new TH.Color();
   if(B)q.computeBoundingBox();for(let i=0;i<n;i++){t.copy(A);if(B){const b=q.boundingBox;t.lerp(B,cl01((q.attributes.position.getY(i)-b.min.y)/(b.max.y-b.min.y)))}t.toArray(C,i*3)}
-  q.setAttribute('color',new TH.BufferAttribute(C,3));q.applyMatrix4(new TH.Matrix4().compose(new TH.Vector3(x,y,z),new TH.Quaternion().setFromEuler(new TH.Euler(...r)),new TH.Vector3(...s)));this.p.push(q);return this}
+  q.setAttribute('color',new TH.BufferAttribute(C,3));q.setAttribute('uvl',new TH.BufferAttribute(foto(q,s,o.m!=null?LY[o.m]:BHN[c]??-1,this.p.length),3));q.applyMatrix4(new TH.Matrix4().compose(new TH.Vector3(x,y,z),new TH.Quaternion().setFromEuler(new TH.Euler(...r)),new TH.Vector3(...s)));this.p.push(q);return this}
  k(o,x=0,y=0,z=0,s=1,r=[0,0,0]){const m=new TH.Matrix4().compose(new TH.Vector3(x,y,z),new TH.Quaternion().setFromEuler(new TH.Euler(...r)),new TH.Vector3(s,s,s));for(const q of o.p)this.p.push(q.clone().applyMatrix4(m));return this}
- geo(){const g=new TH.BufferGeometry();for(const k of['position','normal','color']){let n=0;for(const q of this.p)n+=q.attributes[k].array.length;const a=new Float32Array(n);n=0;for(const q of this.p){a.set(q.attributes[k].array,n);n+=q.attributes[k].array.length}g.setAttribute(k,new TH.BufferAttribute(a,3))}return g}
+ geo(){const g=new TH.BufferGeometry();for(const k of['position','normal','color','uvl']){let n=0;for(const q of this.p)n+=q.attributes[k].array.length;const a=new Float32Array(n);n=0;for(const q of this.p){a.set(q.attributes[k].array,n);n+=q.attributes[k].array.length}g.setAttribute(k,new TH.BufferAttribute(a,3))}return g}
  mesh(m=VM){const e=new TH.Mesh(this.geo(),m);e.castShadow=e.receiveShadow=true;return e}}
 
 /* ---------- Alam ---------- */
@@ -56,7 +68,7 @@ const mBin=()=>{const o=new K().a(BOX(.86,.55,.7,.05),'#b9793f',0,.28,0);for(con
 const mLid=()=>new K().a(BOX(.92,.12,.76,.05),'#d99a58',0,.04,.38).a(SPH(),'#ffd35a',0,.02,.78,{s:.07});
 const mTrough=()=>new K().a(BOX(1.8,.1,.55,.03),WOODD,0,.12,0).a(BOX(1.85,.32,.08,.03),'#b9793f',0,.26,.27).a(BOX(1.85,.32,.08,.03),'#b9793f',0,.26,-.27).a(BOX(.08,.32,.55,.03),'#b9793f',.89,.26,0).a(BOX(.08,.32,.55,.03),'#b9793f',-.89,.26,0);
 const mFount=()=>new K().a(CYL(.98,1.05,.42,20),'#c3bccb',0,.21,0).a(TOR(.95,.09),'#ddd6e2',0,.43,0,{r:[1.5708,0,0]}).a(CYL(.12,.2,1.1,10),'#d5cedb',0,.7,0).a(CYL(.42,.12,.18,16),'#ddd6e2',0,1.2,0).a(SPH(),'#ddd6e2',0,1.42,0,{s:.11});
-const mSoil=()=>{const o=new K().a(BOX(.98,.1,.98,.05),'#ffffff',0,.0,0);for(const z of[-.32,0,.32])o.a(BOX(.92,.16,.22,.08),'#ffffff',0,.04,z);return o};
+const mSoil=()=>{const o=new K().a(BOX(.98,.1,.98,.05),'#ffffff',0,.0,0,{m:'dirt'});for(const z of[-.32,0,.32])o.a(BOX(.92,.16,.22,.08),'#ffffff',0,.04,z,{m:'dirt'});return o};
 
 /* ---------- Tanaman ---------- */
 const FORM={lobak:['akar','#fff3fa','#d96a9c'],kentang:['akar','#d9a65c','#d9a65c'],stroberi:['semak','#ef3550'],tomat:['rambat','#ee4530'],jagung:['tinggi','#ffd23f'],semangka:['besar','#3f9450'],ubi:['akar','#a83f78','#a83f78'],terong:['rambat','#6b3fa0'],labu:['besar','#f5862a'],sawi:['daun','#c4ec8a'],bawang:['akar','#fbf3e0','#e6d4b0']};
@@ -136,12 +148,12 @@ function mItem(id){const o=new K();if(id.startsWith('b_')){const f=FORM[id.slice
 
 /* ---------- Bangunan ---------- */
 function mHouse(b,s){const o=new K(),g=new K(),W=b.w,w=b.wall,r=b.roof,H=b.k=='barn'?2:1.7,snow=s==3; // pusat di tengah tapak, depan +z
- o.a(BOX(W+.06,.3,2.86,.05),'#9a93a3',0,.15,0).a(BOX(W-.1,H,2.7,.04),dk(w,.06),0,H/2+.1,0,{c2:w});
+ o.a(BOX(W+.06,.3,2.86,.05),'#9a93a3',0,.15,0).a(BOX(W-.1,H,2.7,.04),dk(w,.06),0,H/2+.1,0,{c2:w,m:b.k=='barn'||b.k=='coop'?'wood':'plaster'});
  for(let y=.45;y<H;y+=.24)o.a(BOX(W-.06,.025,2.74,.01),dk(w,.13),0,y,0);
  for(const x of[-1,1])o.a(BOX(.14,H,.14,.03),dk(r,.45),x*(W/2-.08),H/2+.15,1.33);
- const sh=new TH.Shape();sh.moveTo(-1.4,0);sh.lineTo(1.4,0);sh.lineTo(0,1.25);const tri=new TH.ExtrudeGeometry(sh,{depth:W-.12,bevelEnabled:false});o.a(tri,w,-(W-.12)/2,H+.08,0,{r:[0,1.5708,0]});
- const A=Math.atan2(1.25,1.45);for(const z of[1,-1])for(let i=0;i<6;i++){const t=(i+.5)/6,c=i%2?r:dk(r,.12);o.a(BOX(W+.44,.11,.44,.04),snow&&i>1?'#eef4ff':c,0,H+.12+1.3*t+.05,z*(1.66*(1-t)),{r:[z*A,0,0]})}
- o.a(CYL(.1,.1,W+.5,8),snow?'#ffffff':dk(r,.25),0,H+1.47,0,{r:[0,0,1.5708]});
+ const sh=new TH.Shape();sh.moveTo(-1.4,0);sh.lineTo(1.4,0);sh.lineTo(0,1.25);const tri=new TH.ExtrudeGeometry(sh,{depth:W-.12,bevelEnabled:false});o.a(tri,w,-(W-.12)/2,H+.08,0,{r:[0,1.5708,0],m:'plaster'});
+ const A=Math.atan2(1.25,1.45);for(const z of[1,-1])for(let i=0;i<6;i++){const t=(i+.5)/6,c=i%2?r:dk(r,.12);o.a(BOX(W+.44,.11,.44,.04),snow&&i>1?'#eef4ff':c,0,H+.12+1.3*t+.05,z*(1.66*(1-t)),{r:[z*A,0,0],m:snow&&i>1?'none':'roof'})}
+ o.a(CYL(.1,.1,W+.5,8),snow?'#ffffff':dk(r,.25),0,H+1.47,0,{r:[0,0,1.5708],m:'roof'});
  const dx=(b.w>>1)+.5-W/2,door=b.k=='barn'||b.k=='coop';
  if(door){const dw=b.k=='barn'?1.3:.75;o.a(BOX(dw+.16,1.28,.08,.02),CREAM,dx,.72,1.36).a(BOX(dw,1.18,.1,.02),'#9c4f38',dx,.7,1.38);for(const q of[1,-1])o.a(BOX(.09,1.45,.05,.01),CREAM,dx,.7,1.44,{r:[0,0,q*.7*(dw/1.3+.2)]})}
  else{o.a(BOX(.9,1.32,.1,.03),dk(r,.4),dx,.74,1.36).a(BOX(.7,1.2,.12,.05),'#a35d3a',dx,.7,1.38);for(const x of[-.17,.17])o.a(BOX(.26,.42,.04,.03),'#874a30',dx+x,.45,1.44);o.a(SPH(),'#ffd35a',dx+.25,.68,1.47,{s:.045});o.a(BOX(1.1,.1,.4,.03),'#b7b0bf',dx,.06,1.55)

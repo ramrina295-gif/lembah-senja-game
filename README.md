@@ -37,4 +37,12 @@ Di layar sentuh tersedia tuas gerak, tombol Aksi, dan tombol Lompat.
 - `view.js`: kamera, cahaya, cuaca, dan gambar dunia
 - `game.js`: aturan permainan, peta, tambang, dan penyimpanan
 - `musik.js`, `suara.js`: rekaman MP3 dalam base64, dibuat dengan AI lewat ElevenLabs
+- `foto.js`: tekstur foto (warna, normal, kekasaran, AO) dan langit HDR dalam base64
+- `grafis.js`: bahan, bayangan lembut, pantulan layar, bloom, motion blur, dan gradasi warna
 - `three.min.js`: [three.js](https://threejs.org) 0.159.0, lisensi MIT (lihat `three.LICENSE.txt`)
+
+## Sumber gambar
+
+- Tekstur bahan: [ambientCG](https://ambientcg.com), CC0
+- Foto rumput: OpenGameArt, [dark grass](http://opengameart.org/content/dark-grass) dan [backgrounds for topdown games](http://opengameart.org/content/backgrounds-topdown-games), [CC BY 3.0](http://creativecommons.org/licenses/by/3.0/). Diambil lewat contoh three.js, lalu diperkecil; peta normal, kekasaran, dan AO-nya diturunkan dari foto itu.
+- Langit: Spruit Sunrise dari [Poly Haven](https://polyhaven.com), CC0, diperkecil
