@@ -25,6 +25,7 @@ Di layar sentuh tersedia tuas gerak, tombol Aksi, dan tombol Lompat.
 - 10 warga desa, enam di antaranya bisa dinikahi
 - Tambang 30 lantai berisi bijih, permata, dan lumpi
 - Lima keahlian dengan level 1 sampai 10
+- Musik, suara alam, dan efek suara yang mengikuti waktu, cuaca, dan tempat
 
 ## Berkas
 
@@ -33,4 +34,5 @@ Di layar sentuh tersedia tuas gerak, tombol Aksi, dan tombol Lompat.
 - `models.js`: model 3D dan animasi tokoh, semuanya dibuat lewat kode
 - `view.js`: kamera, cahaya, cuaca, dan gambar dunia
 - `game.js`: aturan permainan, peta, tambang, dan penyimpanan
+- `musik.js`, `suara.js`: rekaman MP3 dalam base64, dibuat dengan AI lewat ElevenLabs
 - `three.min.js`: [three.js](https://threejs.org) 0.159.0, lisensi MIT (lihat `three.LICENSE.txt`)
