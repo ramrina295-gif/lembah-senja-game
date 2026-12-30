@@ -25,6 +25,7 @@ Di layar sentuh tersedia tuas gerak, tombol Aksi, dan tombol Lompat.
 - 10 warga desa, enam di antaranya bisa dinikahi
 - Tambang 30 lantai berisi bijih, permata, dan lumpi
 - Lima keahlian dengan level 1 sampai 10
+- Bijih dan permata ditempa menjadi alat (sampai tingkat berlian) dan jimat di bengkel Raka
 - Musik, suara alam, dan efek suara yang mengikuti waktu, cuaca, dan tempat
 
 ## Berkas

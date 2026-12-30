@@ -75,7 +75,7 @@ function mCrop(id,st){const [k,c,c2]=FORM[id],o=new K();
  return o}
 
 /* ---------- Barang dan alat ---------- */
-const METAL=['#a3abb8','#d9864a','#e3edf8','#ffcd3a'];
+const METAL=['#a3abb8','#d9864a','#e3edf8','#ffcd3a','#8ff0ff'];
 function mTool(id,l=1){const o=new K(),m=METAL[l-1],mm=dk(m,.25),h=()=>o.a(CYL(.032,.038,1,8),'#a8703f',0,.32,0).a(CYL(.042,.042,.16,8),l>1?mm:'#7d4c35',0,-.12,0);
  if(id=='hoe'){h();o.a(CYL(.05,.05,.12,8),mm,0,.8,0).a(BOX(.3,.05,.3,.02),m,0,.76,.2,{r:[.35,0,0]})}
  if(id=='axe'){h();o.a(BOX(.09,.2,.14,.02),mm,0,.74,0).a(BOX(.045,.36,.16,.02),m,0,.74,.22).a(BOX(.06,.24,.14,.02),mm,0,.74,.1)}
